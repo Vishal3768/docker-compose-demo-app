@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+
+  mysqldb:
+    image: mysql:8.0.33
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 'igdefault'
+      MYSQL_DATABASE: 'docker-compose-demo'
+      MYSQL_USER: 'vishal'
+      MYSQL_PASSWORD: 'igdefault'
+    ports:
+      - "3307:3306"
+    networks:
+      - docker-compose-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    depends_on:
+      - mysqldb
+    restart: on-failure
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/docker-compose-demo?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: vishal
+      SPRING_DATASOURCE_PASSWORD: igdefault
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8090:8080"
+    networks:
+      - docker-compose-network
+
+networks:
+  docker-compose-network:
+    driver: bridge
